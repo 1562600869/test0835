@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>算法题解 - 个人知识库</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="top-bar">
+            <div class="logo-section">
+                <span class="logo-icon">&lt;/&gt;</span>
+                <h1 class="app-title">算法题解</h1>
+                <span class="subtitle">Python · 每日一题</span>
+            </div>
+            <div class="top-actions">
+                <div class="search-box">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="searchInput" placeholder="搜索题号或题名...">
+                </div>
+                <button class="btn btn-primary" id="addBtn">
+                    <span class="btn-icon">+</span> 新增题目
+                </button>
+                <button class="btn btn-secondary" id="exportBtn">
+                    <span class="btn-icon">⬇</span> 导出 JSON
+                </button>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <aside class="sidebar">
+                <div class="sidebar-card">
+                    <h3 class="card-title">难度分布</h3>
+                    <div class="chart-container">
+                        <canvas id="pieChart" width="240" height="240"></canvas>
+                    </div>
+                    <div class="chart-legend" id="chartLegend"></div>
+                    <div class="total-count">共 <span id="totalCount">0</span> 道题</div>
+                </div>
+
+                <div class="sidebar-card">
+                    <h3 class="card-title">分类标签</h3>
+                    <div class="tag-filter-list" id="tagFilterList"></div>
+                    <button class="btn btn-small btn-ghost" id="clearTagsBtn">清除筛选</button>
+                </div>
+            </aside>
+
+            <main class="content-area">
+                <div class="content-header">
+                    <h2 class="content-title">题目列表</h2>
+                    <div class="filter-info" id="filterInfo"></div>
+                </div>
+                <div class="problem-grid" id="problemGrid"></div>
+                <div class="empty-state" id="emptyState" style="display: none;">
+                    <div class="empty-icon">📝</div>
+                    <h3>还没有题目记录</h3>
+                    <p>点击右上角「新增题目」开始记录你的第一道算法题吧！</p>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle">新增题目</h2>
+                <button class="modal-close" id="modalClose">×</button>
+            </div>
+            <form class="modal-form" id="problemForm">
+                <input type="hidden" id="problemId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="problemIdInput">题目编号 *</label>
+                        <input type="text" id="problemIdInput" placeholder="如：1、206" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="difficulty">难度 *</label>
+                        <select id="difficulty" required>
+                            <option value="Easy">Easy</option>
+                            <option value="Medium">Medium</option>
+                            <option value="Hard">Hard</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="title">题名 *</label>
+                    <input type="text" id="title" placeholder="如：两数之和" required>
+                </div>
+
+                <div class="form-group">
+                    <label>分类标签 *</label>
+                    <div class="tag-input-container">
+                        <input type="text" id="tagInput" placeholder="输入标签后按回车添加">
+                        <div class="selected-tags" id="selectedTags"></div>
+                    </div>
+                    <div class="tag-suggestions" id="tagSuggestions"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="solution">解题思路 *</label>
+                    <textarea id="solution" rows="6" placeholder="记录你的解题思路、边界条件、关键代码等..." required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="timeComplexity">时间复杂度 *</label>
+                        <input type="text" id="timeComplexity" placeholder="如：O(n)" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="spaceComplexity">空间复杂度 *</label>
+                        <input type="text" id="spaceComplexity" placeholder="如：O(1)" required>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="lastReviewDate">最近复习日期</label>
+                        <input type="date" id="lastReviewDate">
+                    </div>
+                    <div class="form-group">
+                        <label for="mastery">掌握程度: <span id="masteryValue">3</span> / 5</label>
+                        <input type="range" id="mastery" min="1" max="5" value="3">
+                        <div class="mastery-stars" id="masteryStars"></div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" id="cancelBtn">取消</button>
+                    <button type="submit" class="btn btn-primary">保存</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="detail-modal-overlay" id="detailModalOverlay">
+        <div class="detail-modal">
+            <div class="modal-header">
+                <h2 class="modal-title" id="detailTitle">题目详情</h2>
+                <button class="modal-close" id="detailClose">×</button>
+            </div>
+            <div class="detail-content" id="detailContent"></div>
+            <div class="form-actions">
+                <button class="btn btn-secondary" id="editFromDetailBtn">编辑</button>
+                <button class="btn btn-danger" id="deleteFromDetailBtn">删除</button>
+                <button class="btn btn-ghost" id="detailCancelBtn">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
